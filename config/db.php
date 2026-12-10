@@ -1,8 +1,7 @@
-
 <?php
 
 // Santa's Christmas Workshop
-// Database Connection
+// Secure Database Connection
 
 function getDatabaseConnection() {
 
@@ -12,34 +11,29 @@ function getDatabaseConnection() {
         return $pdo;
     }
 
-    $host = getenv('PUZZLE_DB_HOST') ?: 'localhost';
-    $port = getenv('PUZZLE_DB_PORT') ?: '3306';
+    $configPath = dirname(__DIR__, 3)
+        . '/puzzle_private/db_credentials.php';
 
-    $database = getenv('PUZZLE_DB_NAME');
-    $username = getenv('PUZZLE_DB_USER');
-    $password = getenv('PUZZLE_DB_PASS');
-
-    if (
-        !$database ||
-        !$username ||
-        $password === false
-    ) {
+    if (!is_readable($configPath)) {
         throw new RuntimeException(
-            'Database configuration is missing.'
+            'Database configuration unavailable.'
         );
     }
+
+    $config = require $configPath;
+
+    $host = $config['host'];
+    $port = $config['port'];
+    $database = $config['database'];
+    $username = $config['username'];
+    $password = $config['password'];
 
     $dsn = "mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4";
 
     $options = [
-        PDO::ATTR_ERRMODE =>
-            PDO::ERRMODE_EXCEPTION,
-
-        PDO::ATTR_DEFAULT_FETCH_MODE =>
-            PDO::FETCH_ASSOC,
-
-        PDO::ATTR_EMULATE_PREPARES =>
-            false
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false
     ];
 
     try {
@@ -60,7 +54,5 @@ function getDatabaseConnection() {
         throw new RuntimeException(
             'Database connection unavailable.'
         );
-
     }
-
 }
