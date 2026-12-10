@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Santa's Christmas Workshop</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="api.js" defer></script>
+    <script src="difficulty.js" defer></script>
+    <script src="puzzle.js" defer></script>
+    <script src="audio.js" defer></script>
+    <script src="rewards.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <h1>🎅 Santa's Christmas Workshop</h1>
+    <p>Slide, solve, and save Christmas!</p>
+
+    <nav>
+        <a href="#game">Play Game</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#rewards">Rewards</a>
+        <a href="#story">Story</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#account">Account</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome to the North Pole!</h2>
+        <p>Help Santa complete magical puzzles and save Christmas.</p>
+        <p id="serverStatus" role="status">
+            Connecting to server...
+        </p>
+    </section>
+
+    <section id="account">
+        <h2>👤 Player Account</h2>
+
+        <div id="guestAccount">
+            <p>Log in or register to permanently save your progress.</p>
+
+            <div class="controls">
+                <button onclick="location.href='login.php'">
+                    Login
+                </button>
+
+                <button onclick="location.href='register.php'">
+                    Register
+                </button>
+            </div>
+        </div>
+
+        <div id="playerAccount" hidden>
+
+            <p>Welcome, <strong id="playerName"></strong>!</p>
+
+            <label for="displayName">Display Name:</label>
+
+            <input type="text"
+                   id="displayName"
+                   minlength="3"
+                   maxlength="50">
+
+            <div class="controls">
+
+                <button id="saveNameBtn">
+                    Save Display Name
+                </button>
+
+                <button id="savePreferencesBtn">
+                    Save Preferences
+                </button>
+
+            </div>
+
+            <form action="logout.php" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       id="logoutToken">
+
+                <div class="controls">
+                    <button id="logoutBtn" type="submit">
+                        Log Out
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <section id="game" class="game-section">
+
+        <h2>❄️ Christmas Puzzle Challenge</h2>
+
+        <div class="settings">
+
+            <label for="boardSize">Board Size</label>
+
+            <select id="boardSize">
+                <option value="3">3 × 3</option>
+                <option value="4" selected>4 × 4</option>
+                <option value="6">6 × 6</option>
+                <option value="8">8 × 8</option>
+                <option value="10">10 × 10</option>
+            </select>
+
+            <label for="theme">Puzzle Theme</label>
+
+            <select id="theme">
+                <option value="workshop">Santa's Workshop</option>
+                <option value="village">North Pole Village</option>
+                <option value="christmas">Christmas Eve</option>
+            </select>
+
+            <label for="difficulty">Difficulty</label>
+
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Hard</option>
+            </select>
+
+        </div>
+
+        <p>Adaptive difficulty activates after three completed puzzles.</p>
+
+        <div class="stats">
+
+            <p>⏱️ Time: <span id="timer">0</span>s</p>
+
+            <p>🎯 Moves: <span id="moves">0</span></p>
+
+            <p>✨ Hints: <span id="hints">3</span></p>
+
+            <p>👀 Previews: <span id="previews">2</span></p>
+
+            <p>⭐ Magic Points: <span id="magicPoints">0</span></p>
+
+        </div>
+
+        <div id="puzzleBoard"
+             aria-label="Sliding puzzle board">
+        </div>
+
+        <p id="message" role="status" aria-live="polite">
+            Click Shuffle to begin!
+        </p>
+
+        <div class="controls">
+
+            <button id="shuffleBtn">🔀 Shuffle</button>
+
+            <button id="resetBtn">🔄 Reset</button>
+
+            <button id="hintBtn">✨ Magic Hint</button>
+
+            <button id="previewBtn">👀 Preview</button>
+
+            <button id="magicPowerBtn">
+                ⭐ Restore Hint (2 Points)
+            </button>
+
+            <button id="musicBtn">🎵 Start Music</button>
+
+            <button id="themeBtn">🌙 Day/Night</button>
+
+        </div>
+
+        <p class="game-tip">
+            Slide adjacent tiles into the empty space.
+            Arrange the numbers in order to solve the picture.
+        </p>
+
+    </section>
+
+    <section id="analytics">
+
+        <h2>📊 Player Analytics</h2>
+
+        <p>
+            Santa adjusts your next puzzle using
+            your last three completed games.
+        </p>
+
+        <div class="stats">
+
+            <p>Completed Games:
+                <span id="completedGames">0</span>
+            </p>
+
+            <p>Average Moves:
+                <span id="avgMoves">0</span>
+            </p>
+
+            <p>Average Time:
+                <span id="avgTime">0s</span>
+            </p>
+
+            <p>Skill Level:
+                <span id="skillLevel">Beginner</span>
+            </p>
+
+            <p>Next Difficulty:
+                <span id="recommendedDifficulty">NORMAL</span>
+            </p>
+
+        </div>
+
+        <h3>Recent Completed Games</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Board</th>
+                        <th>Difficulty</th>
+                        <th>Moves</th>
+                        <th>Time</th>
+                        <th>Assists</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentRunsBody"></tbody>
+            </table>
+
+        </div>
+
+        <p>
+            Abandoned Games:
+            <strong id="abandonedGames">0</strong>
+        </p>
+
+        <p class="game-tip">
+            Abandoned games do not affect adaptive difficulty.
+        </p>
+
+    </section>
+
+    <section id="rewards">
+
+        <h2>🎁 Christmas Rewards</h2>
+
+        <p>Complete puzzles to unlock gifts and magic points.</p>
+
+        <div id="rewardList"></div>
+
+    </section>
+
+    <section id="story">
+
+        <h2>📖 Christmas Story</h2>
+
+        <div id="storyText"></div>
+
+    </section>
+
+    <section id="leaderboard">
+
+        <h2>🏆 Leaderboard</h2>
+
+        <p>Ranked by fewest moves, followed by completion time.</p>
+
+        <div class="controls">
+            <button id="refreshLeaderboardBtn">
+                Refresh Leaderboard
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Difficulty</th>
+                        <th>Moves</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="leaderboardBody"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>Santa's Christmas Workshop | Winter 2026</p>
+</footer>
+
+</body>
+</html>

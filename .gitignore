@@ -1,0 +1,7 @@
+.DS_Store
+.env
+.env.*
+config/db.local.php
+*.log
+node_modules/
+.vscode/
