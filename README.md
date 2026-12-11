@@ -127,3 +127,23 @@ An unsupported API action returned HTTP 400 Bad Request. The original completed 
 
 ## Deployment Instructions
 1. Obtain the source code from Git
+
+## Time Stamp
+
+Question	Topic	Video location
+Q1	Puzzle logic	02:00–04:00
+Q2	API communication	15:00–17:40
+Q3	Database persistence	17:00–19:00
+Q4	API validation	19:20–20:00
+Q5	Accessibility	04:00–06:00
+Q6	Responsive design	05:00–06:00
+Q7	Project planning	00:20–01:40
+Q8	Version control	20:20–22:20
+Q9	Personal contribution	00:20–01:40
+Q10	Adaptive difficulty	06:20–10:20
+Q11	Documentation	21:20–22:20
+D1	Full feature trace	15:00–19:00
+D2	Bug discovery and fix	20:20–22:20
+D3	Architecture trade-off	13:00–15:00
+D4	Data integrity	19:20–20:00
+D5	Future improvements	20:20–22:20
